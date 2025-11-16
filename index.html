@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Búsqueda de Causas - Función Judicial</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f2f2f2; }
+    label { font-weight: bold; display: block; margin-top: 10px; }
+    input { width: 100%; padding: 8px; margin-top: 5px; }
+    button { margin-top: 15px; padding: 10px 15px; cursor: pointer; }
+    pre { background: #222; color: #0f0; padding: 15px; margin-top: 20px; max-height: 400px; overflow-y: auto; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+  <h2>Buscar Causas Judiciales</h2>
+
+  <label>Cédula del Demandado</label>
+  <input type="text" id="cedula" placeholder="Ej: 1705920765">
+
+  <button onclick="buscar()">Buscar</button>
+
+  <pre id="resultado">Esperando consulta...</pre>
+
+<script>
+async function buscar() {
+  const cedula = document.getElementById("cedula").value.trim();
+  const resultado = document.getElementById("resultado");
+
+  if (!cedula) {
+    resultado.textContent = "❌ Ingrese una cédula.";
+    return;
+  }
+
+  resultado.textContent = "🔎 Consultando...";
+
+  // Llamar a nuestro servidor backend (funciona local y en Render)
+  const url = window.location.origin + "/api/buscar";
+
+  const payload = {
+    numeroCausa: "",
+    actor: { cedulaActor: "", nombreActor: "" },
+    demandado: { cedulaDemandado: cedula, nombreDemandado: "" },
+    provincia: "",
+    numeroFiscalia: "",
+    recaptcha: "verdad",
+    first: 1,
+    pageSize: 10
+  };
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const text = await res.text();
+    let pretty = text;
+
+    try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+
+    resultado.textContent = "Status: " + res.status + "\n\n" + pretty;
+
+  } catch (err) {
+    resultado.textContent = "❌ Error: " + err.message;
+  }
+}
+</script>
+
+</body>
+</html>
